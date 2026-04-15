@@ -1,0 +1,17 @@
+<Application x:Class="AnalyzatorSetevyhPodklyucheniy.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Styles>
+        <FluentTheme />
+        <Style Selector="TextBlock.SectionLabel">
+            <Setter Property="Margin" Value="0,14,0,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#486581" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.SectionValue">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="#102A43" />
+        </Style>
+    </Application.Styles>
+</Application>

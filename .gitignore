@@ -1,0 +1,31 @@
+# Build outputs
+bin/
+obj/
+
+# Local tool caches
+.swift-module-cache/
+.clang-module-cache/
+.template-cache-home/
+
+# IDE files
+.DS_Store
+.idea/
+.vscode/
+
+# Legacy/temporary local files
+App.xaml
+App.xaml.cs
+AppShell.xaml
+AppShell.xaml.cs
+MainPage.xaml
+MainPage.xaml.cs
+MauiProgram.cs
+
+# Platform leftovers from MAUI version
+Platforms/
+Properties/launchSettings.json
+Resources/AppIcon/
+Resources/Images/
+Resources/Raw/
+Resources/Splash/
+Resources/Styles/

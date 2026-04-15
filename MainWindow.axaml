@@ -1,0 +1,211 @@
+<Window x:Class="AnalyzatorSetevyhPodklyucheniy.MainWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:AnalyzatorSetevyhPodklyucheniy.Models"
+        Title="Анализатор сетевых подключений"
+        Width="1380"
+        Height="900"
+        MinWidth="1180"
+        MinHeight="760"
+        Background="#F3F6FB">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20"
+                    Spacing="16">
+            <Border Background="#1D3557"
+                    CornerRadius="18"
+                    Padding="22">
+                <StackPanel Spacing="6">
+                    <TextBlock FontSize="30"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               Text="Анализатор сетевых подключений" />
+                    <TextBlock FontSize="15"
+                               Foreground="#D9E6F2"
+                               Text="Avalonia-приложение для просмотра сетевых интерфейсов, анализа URL/URI, DNS и ping на macOS, Windows и Linux." />
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="1.1*,1.15*,1.35*"
+                  ColumnSpacing="16">
+                <Border Grid.Column="0"
+                        Background="White"
+                        CornerRadius="16"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock FontSize="22"
+                                   FontWeight="SemiBold"
+                                   Foreground="#102A43"
+                                   Text="Интерфейсы" />
+                        <TextBlock Foreground="#486581"
+                                   Text="Список всех сетевых интерфейсов компьютера." />
+                        <Button HorizontalAlignment="Left"
+                                Click="RefreshInterfaces_Click"
+                                Content="Обновить список" />
+                        <ListBox x:Name="InterfacesListBox"
+                                 Height="650"
+                                 SelectionChanged="InterfacesListBox_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:InterfaceInfo">
+                                    <Border Margin="0,0,0,10"
+                                            Padding="12"
+                                            CornerRadius="12"
+                                            BorderBrush="#D9E2EC"
+                                            BorderThickness="1"
+                                            Background="#F8FBFF">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock FontSize="15"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#102A43"
+                                                       Text="{Binding Name}" />
+                                            <TextBlock FontSize="12"
+                                                       Foreground="#486581"
+                                                       Text="{Binding InterfaceType}" />
+                                            <TextBlock FontSize="12"
+                                                       Foreground="#486581"
+                                                       Text="{Binding OperationalStatus}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Background="White"
+                        CornerRadius="16"
+                        Padding="16">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="0">
+                            <TextBlock FontSize="22"
+                                       FontWeight="SemiBold"
+                                       Foreground="#102A43"
+                                       Text="Выбранный интерфейс" />
+                            <TextBlock Margin="0,6,0,10"
+                                       Foreground="#486581"
+                                       Text="IP, маска подсети, MAC-адрес, состояние и скорость." />
+
+                            <TextBlock Classes="SectionLabel" Text="Название" />
+                            <TextBlock x:Name="InterfaceNameText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="Описание" />
+                            <TextBlock x:Name="InterfaceDescriptionText" Classes="SectionValue" TextWrapping="Wrap" />
+
+                            <TextBlock Classes="SectionLabel" Text="Тип интерфейса" />
+                            <TextBlock x:Name="InterfaceTypeText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="Состояние подключения" />
+                            <TextBlock x:Name="InterfaceStatusText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="Скорость соединения" />
+                            <TextBlock x:Name="InterfaceSpeedText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="MAC-адрес" />
+                            <TextBlock x:Name="InterfaceMacText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="IP-адрес" />
+                            <TextBlock x:Name="InterfaceIpText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="Маска подсети" />
+                            <TextBlock x:Name="InterfaceMaskText" Classes="SectionValue" />
+
+                            <TextBlock Classes="SectionLabel" Text="Шлюз" />
+                            <TextBlock x:Name="InterfaceGatewayText" Classes="SectionValue" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Background="White"
+                        CornerRadius="16"
+                        Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock FontSize="22"
+                                   FontWeight="SemiBold"
+                                   Foreground="#102A43"
+                                   Text="Анализ URL / URI" />
+                        <TextBlock Foreground="#486581"
+                                   Text="Схема, host, port, path, query, fragment, DNS, ping и тип адреса." />
+
+                        <Grid ColumnDefinitions="*,Auto"
+                              ColumnSpacing="10">
+                            <TextBox x:Name="UrlTextBox"
+                                     Watermark="Введите URL"
+                                     KeyDown="UrlTextBox_KeyDown"
+                                     Text="https://learn.microsoft.com/dotnet/api/system.uri?view=net-8.0#examples" />
+                            <Button Grid.Column="1"
+                                    Click="AnalyzeUrl_Click"
+                                    Content="Анализировать" />
+                        </Grid>
+
+                        <ScrollViewer Height="420"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="0">
+                                <TextBlock Classes="SectionLabel" Text="Статус" />
+                                <TextBlock x:Name="ResultStatusText" Classes="SectionValue" />
+
+                                <TextBlock Classes="SectionLabel" Text="Схема" />
+                                <TextBlock x:Name="ResultSchemeText" Classes="SectionValue" />
+
+                                <TextBlock Classes="SectionLabel" Text="Host" />
+                                <TextBlock x:Name="ResultHostText" Classes="SectionValue" />
+
+                                <TextBlock Classes="SectionLabel" Text="Port" />
+                                <TextBlock x:Name="ResultPortText" Classes="SectionValue" />
+
+                                <TextBlock Classes="SectionLabel" Text="Путь" />
+                                <TextBlock x:Name="ResultPathText" Classes="SectionValue" TextWrapping="Wrap" />
+
+                                <TextBlock Classes="SectionLabel" Text="Параметры запроса" />
+                                <TextBlock x:Name="ResultQueryText" Classes="SectionValue" TextWrapping="Wrap" />
+
+                                <TextBlock Classes="SectionLabel" Text="Фрагмент" />
+                                <TextBlock x:Name="ResultFragmentText" Classes="SectionValue" TextWrapping="Wrap" />
+
+                                <TextBlock Classes="SectionLabel" Text="Тип адреса" />
+                                <TextBlock x:Name="ResultAddressTypeText" Classes="SectionValue" />
+
+                                <TextBlock Classes="SectionLabel" Text="Ping" />
+                                <TextBlock x:Name="ResultPingText" Classes="SectionValue" />
+
+                                <TextBlock Classes="SectionLabel" Text="DNS-информация" />
+                                <TextBlock x:Name="ResultDnsText" Classes="SectionValue" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <TextBlock FontSize="18"
+                                   FontWeight="SemiBold"
+                                   Foreground="#102A43"
+                                   Text="История проверенных URL" />
+                        <ListBox x:Name="HistoryListBox"
+                                 Height="220">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:UrlHistoryEntry">
+                                    <Border Margin="0,0,0,10"
+                                            Padding="10"
+                                            CornerRadius="12"
+                                            BorderBrush="#E9D8A6"
+                                            BorderThickness="1"
+                                            Background="#FFFDF7">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="#102A43"
+                                                       Text="{Binding Source}" />
+                                            <TextBlock FontSize="12"
+                                                       Foreground="#486581"
+                                                       Text="{Binding DisplayText}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
