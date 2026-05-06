@@ -24,19 +24,22 @@ public sealed class NetworkAnalyzerService
             return UrlAnalysisResult.Failure("Введите URL или URI для анализа.");
         }
 
-        if (!Uri.TryCreate(rawInput.Trim(), UriKind.Absolute, out var uri))
+        var normalizedInput = NormalizeInput(rawInput);
+
+        if (!Uri.TryCreate(normalizedInput, UriKind.Absolute, out var uri))
         {
             return UrlAnalysisResult.Failure("Не удалось распознать корректный абсолютный URL/URI.");
         }
 
-        var dnsAddresses = await ResolveHostAsync(uri.Host);
+        var dnsEntry = await ResolveHostAsync(uri.Host);
+        var dnsAddresses = dnsEntry?.AddressList ?? [];
         var preferredAddress = dnsAddresses.FirstOrDefault();
         var pingStatus = await PingHostAsync(uri.Host);
 
         return new UrlAnalysisResult
         {
             IsSuccess = true,
-            Input = rawInput.Trim(),
+            Input = normalizedInput,
             Scheme = uri.Scheme,
             Host = uri.Host,
             Port = uri.IsDefaultPort ? "По умолчанию" : uri.Port.ToString(),
@@ -44,13 +47,23 @@ public sealed class NetworkAnalyzerService
             Query = string.IsNullOrWhiteSpace(uri.Query) ? "Отсутствует" : uri.Query,
             Fragment = string.IsNullOrWhiteSpace(uri.Fragment) ? "Отсутствует" : uri.Fragment,
             PingStatus = pingStatus,
-            DnsInfo = dnsAddresses.Count == 0
-                ? "Не удалось получить DNS-записи."
-                : string.Join(Environment.NewLine, dnsAddresses.Select(address => address.ToString())),
+            DnsInfo = FormatDnsInfo(dnsEntry),
             AddressType = preferredAddress is null
                 ? "Не определен"
                 : GetAddressType(preferredAddress)
         };
+    }
+
+    private static string NormalizeInput(string rawInput)
+    {
+        var trimmed = rawInput.Trim();
+
+        if (trimmed.Contains("://", StringComparison.Ordinal))
+        {
+            return trimmed;
+        }
+
+        return $"https://{trimmed}";
     }
 
     private static InterfaceInfo ToInterfaceInfo(NetworkInterface networkInterface)
@@ -96,16 +109,51 @@ public sealed class NetworkAnalyzerService
             : string.Join("-", bytes.Select(item => item.ToString("X2")));
     }
 
-    private static async Task<IReadOnlyList<IPAddress>> ResolveHostAsync(string host)
+    private static async Task<IPHostEntry?> ResolveHostAsync(string host)
     {
         try
         {
-            return await Dns.GetHostAddressesAsync(host);
+            return await Dns.GetHostEntryAsync(host);
         }
         catch
         {
-            return Array.Empty<IPAddress>();
+            return null;
         }
+    }
+
+    private static string FormatDnsInfo(IPHostEntry? hostEntry)
+    {
+        if (hostEntry is null || hostEntry.AddressList.Length == 0)
+        {
+            return "Не удалось получить DNS-записи.";
+        }
+
+        var lines = new List<string>
+        {
+            $"Canonical name: {hostEntry.HostName}"
+        };
+
+        var ipv4 = hostEntry.AddressList
+            .Where(address => address.AddressFamily == AddressFamily.InterNetwork)
+            .Select(address => address.ToString())
+            .Distinct()
+            .ToList();
+
+        var ipv6 = hostEntry.AddressList
+            .Where(address => address.AddressFamily == AddressFamily.InterNetworkV6)
+            .Select(address => address.ToString())
+            .Distinct()
+            .ToList();
+
+        lines.Add(ipv4.Count == 0
+            ? "IPv4: не найден"
+            : $"IPv4: {string.Join(", ", ipv4)}");
+
+        lines.Add(ipv6.Count == 0
+            ? "IPv6: не найден"
+            : $"IPv6: {string.Join(", ", ipv6)}");
+
+        return string.Join(Environment.NewLine, lines);
     }
 
     private static async Task<string> PingHostAsync(string host)
